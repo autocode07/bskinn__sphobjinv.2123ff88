@@ -1,0 +1,14 @@
+[run]
+source =
+    src
+
+omit =
+    # Don't worry about covering vendored libraries
+    src/sphobjinv/_vendored/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    ^\s*pass\s*$
+
+show_missing = True

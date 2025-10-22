@@ -1,0 +1,28 @@
+[build-system]
+requires = ["wheel", "setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.black]
+line-length = 88
+include = '''
+(
+    ^/tests/.*[.]py$
+  | ^/src/sphobjinv/.*[.]py$
+  | ^/setup[.]py
+  | ^/conftest[.]py
+)
+'''
+exclude = '''
+(
+    __pycache__
+  | ^/[.]
+  | ^/doc
+  | ^/env
+  | ^/src/sphobjinv/_vendored
+)
+'''
+
+[tool.interrogate]
+exclude = ["src/sphobjinv/_vendored"]
+fail-under = 100
+verbose = 1
