@@ -605,16 +605,12 @@ class Inventory:
         """Import an inventory from plaintext UTF-8 bytes."""
         b_res = pb_project.search(b_str).group(HeaderFields.Project.value)
         project = b_res.decode("utf-8")
-
-        b_res = pb_version.search(b_str).group(HeaderFields.Version.value)
         version = b_res.decode("utf-8")
 
         def gen_dataobjs():
             """Generate a data object for each line in the inventory."""
             for mch in pb_data.finditer(b_str):
                 yield DataObjStr(**mch.groupdict())
-
-        objects = []
         objects.extend(gen_dataobjs())
 
         if len(objects) == 0:
