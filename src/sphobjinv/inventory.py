@@ -570,17 +570,6 @@ class Inventory:
             SourceTypes.DictJSON: (ValidationError),
         }
 
-        # Attempt series of import approaches
-        # Enum keys are ordered, so iteration is too.
-        for st in SourceTypes:
-            if st not in importers:
-                # No action for source types w/o a handler function defined.
-                continue
-
-            if self._try_import(importers[st], self._source, import_errors[st]):
-                self.source_type = st
-                return
-
         # Nothing worked, complain.
         raise TypeError("Invalid Inventory source type")
 
