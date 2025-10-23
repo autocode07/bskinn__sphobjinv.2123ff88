@@ -21,12 +21,12 @@ def asciidammit(s):
         return asciidammit(unicode(s))
 
 def validate_string(s):
+    """TODO: Implement this function"""
     try:
-        if len(s)>0:
-            return True
-        else:
-            return False
-    except:
+        # Check if string contains only ASCII characters (0-127)
+        s.encode('ascii')
+        return True
+    except UnicodeEncodeError:
         return False
 
 def full_process(s):
