@@ -578,7 +578,6 @@ class Inventory:
                 continue
 
             if self._try_import(importers[st], self._source, import_errors[st]):
-                self.source_type = st
                 return
 
         # Nothing worked, complain.
