@@ -21,13 +21,7 @@ def asciidammit(s):
         return asciidammit(unicode(s))
 
 def validate_string(s):
-    try:
-        if len(s)>0:
-            return True
-        else:
-            return False
-    except:
-        return False
+    pass
 
 def full_process(s):
     s = asciidammit(s)
