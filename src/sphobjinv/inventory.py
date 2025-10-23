@@ -361,35 +361,6 @@ class Inventory:
             self.source_type = SourceTypes.BytesPlaintext
             return
 
-        # Remainder are iterable
-        for src, fxn, st in zip(
-            (
-                self._zlib,
-                self._fname_plain,
-                self._fname_zlib,
-                self._dict_json,
-                self._url,
-            ),
-            (
-                self._import_zlib_bytes,
-                self._import_plaintext_fname,
-                self._import_zlib_fname,
-                self._import_json_dict,
-                self._import_url,
-            ),
-            (
-                SourceTypes.BytesZlib,
-                SourceTypes.FnamePlaintext,
-                SourceTypes.FnameZlib,
-                SourceTypes.DictJSON,
-                SourceTypes.URL,
-            ),
-        ):
-            if src is not None:
-                self._try_import(fxn, src, ())
-                self.source_type = st
-                return
-
     def data_file(self, *, expand=False, contract=False):
         """Generate a plaintext |objects.inv| as UTF-8 |bytes|.
 
