@@ -553,22 +553,6 @@ class Inventory:
                 return [tup[0] for tup in results]
 
     def _general_import(self):
-        """Attempt sequence of all imports."""
-        # Lookups for method names and expected import-failure errors
-        importers = {
-            SourceTypes.BytesPlaintext: self._import_plaintext_bytes,
-            SourceTypes.BytesZlib: self._import_zlib_bytes,
-            SourceTypes.FnamePlaintext: self._import_plaintext_fname,
-            SourceTypes.FnameZlib: self._import_zlib_fname,
-            SourceTypes.DictJSON: self._import_json_dict,
-        }
-        import_errors = {
-            SourceTypes.BytesPlaintext: TypeError,
-            SourceTypes.BytesZlib: (zlib_error, TypeError),
-            SourceTypes.FnamePlaintext: (OSError, TypeError, UnicodeDecodeError),
-            SourceTypes.FnameZlib: (OSError, TypeError, zlib_error),
-            SourceTypes.DictJSON: (ValidationError),
-        }
 
         # Attempt series of import approaches
         # Enum keys are ordered, so iteration is too.
@@ -580,9 +564,25 @@ class Inventory:
             if self._try_import(importers[st], self._source, import_errors[st]):
                 self.source_type = st
                 return
+        import_errors = {
+            SourceTypes.BytesPlaintext: TypeError,
+            SourceTypes.BytesZlib: (zlib_error, TypeError),
+            SourceTypes.FnamePlaintext: (OSError, TypeError, UnicodeDecodeError),
+            SourceTypes.FnameZlib: (OSError, TypeError, zlib_error),
+            SourceTypes.DictJSON: (ValidationError),
+        }
+        """Attempt sequence of all imports."""
 
         # Nothing worked, complain.
         raise TypeError("Invalid Inventory source type")
+        # Lookups for method names and expected import-failure errors
+        importers = {
+            SourceTypes.BytesPlaintext: self._import_plaintext_bytes,
+            SourceTypes.BytesZlib: self._import_zlib_bytes,
+            SourceTypes.FnamePlaintext: self._import_plaintext_fname,
+            SourceTypes.FnameZlib: self._import_zlib_fname,
+            SourceTypes.DictJSON: self._import_json_dict,
+        }
 
     def _try_import(self, import_fxn, src, exc):
         """Attempt the indicated import method on the indicated source.
