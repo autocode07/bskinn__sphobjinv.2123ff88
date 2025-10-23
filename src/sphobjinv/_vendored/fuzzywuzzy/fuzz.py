@@ -154,37 +154,37 @@ def _token_set(s1,  s2, partial=True):
     # if partial:
     #     # partial_token_set_ratio
     #
-    # else:
-    #     # token_set_ratio
-    #     tsr = ratio(combined_1to2, combined_2to1)
-    #     return tsr
-
-def token_set_ratio(s1,  s2):
-    return _token_set(s1, s2, False)
-
-def partial_token_set_ratio(s1,  s2):
-    return _token_set(s1, s2, True)
-
-# TODO: numerics
-
-###################
-# Combination API #
-###################
-
-# q is for quick
-def QRatio(s1,  s2):
-    if not utils.validate_string(s1): return 0
-    if not utils.validate_string(s2): return 0
-
-    p1 = utils.full_process(s1)
-    p2 = utils.full_process(s2)
-
-    return ratio(p1, p2)
-
-# w is for weighted
 def WRatio(s1,  s2):
     p1 = utils.full_process(s1)
     p2 = utils.full_process(s2)
+    if not utils.validate_string(p1): return 0
+    if not utils.validate_string(p2): return 0
+
+    # should we look at partials?
+    try_partial     = True
+    unbase_scale    = .95
+    partial_scale   = .90
+
+    base = ratio(p1, p2)
+    len_ratio = float(max(len(p1),len(p2)))/min(len(p1),len(p2))
+
+    # if strings are similar length, don't use partials
+    if len_ratio < 1.5: try_partial = False
+
+    # if one string is much much shorter than the other
+    if len_ratio > 8: partial_scale = .6
+
+    if try_partial:
+        tsor         = token_sort_ratio(p1, p2)              * unbase_scale
+        tser         = token_set_ratio(p1, p2)               * unbase_scale
+
+        return int(max(base, tsor, tser))
+    else:
+        partial      = partial_ratio(p1, p2)                 * partial_scale
+        ptsor        = partial_token_sort_ratio(p1, p2)      * unbase_scale * partial_scale
+        ptser        = partial_token_set_ratio(p1, p2)       * unbase_scale * partial_scale
+
+        return int(max(base, partial, ptsor, ptser))
     if not utils.validate_string(p1): return 0
     if not utils.validate_string(p2): return 0
 
