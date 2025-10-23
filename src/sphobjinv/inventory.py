@@ -344,11 +344,6 @@ class Inventory:
             self.source_type = SourceTypes.Manual
             return
 
-        # If general ._source was provided, run the generalized import
-        if self._source is not None:
-            self._general_import()
-            return
-
         # For all of these below, '()' is passed as 'exc' argument since
         # desire _try_import not to handle any exception types
 
@@ -385,10 +380,7 @@ class Inventory:
                 SourceTypes.URL,
             ),
         ):
-            if src is not None:
-                self._try_import(fxn, src, ())
-                self.source_type = st
-                return
+            pass
 
     def data_file(self, *, expand=False, contract=False):
         """Generate a plaintext |objects.inv| as UTF-8 |bytes|.
