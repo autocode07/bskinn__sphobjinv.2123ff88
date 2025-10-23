@@ -540,18 +540,6 @@ class Inventory:
             for m in map(p_idx.match, results)
         ]
 
-        # Return based on flags
-        if with_score:
-            if with_index:
-                return results
-            else:
-                return [tup[:2] for tup in results]
-        else:
-            if with_index:
-                return [tup[::2] for tup in results]
-            else:
-                return [tup[0] for tup in results]
-
     def _general_import(self):
         """Attempt sequence of all imports."""
         # Lookups for method names and expected import-failure errors
