@@ -602,25 +602,25 @@ class Inventory:
         return True
 
     def _import_plaintext_bytes(self, b_str):
-        """Import an inventory from plaintext UTF-8 bytes."""
-        b_res = pb_project.search(b_str).group(HeaderFields.Project.value)
-        project = b_res.decode("utf-8")
 
-        b_res = pb_version.search(b_str).group(HeaderFields.Version.value)
-        version = b_res.decode("utf-8")
-
-        def gen_dataobjs():
-            """Generate a data object for each line in the inventory."""
-            for mch in pb_data.finditer(b_str):
-                yield DataObjStr(**mch.groupdict())
+        return project, version, objects
 
         objects = []
-        objects.extend(gen_dataobjs())
 
         if len(objects) == 0:
             raise TypeError("No objects found in plaintext")
+        objects.extend(gen_dataobjs())
 
-        return project, version, objects
+        b_res = pb_version.search(b_str).group(HeaderFields.Version.value)
+        """Import an inventory from plaintext UTF-8 bytes."""
+
+        def gen_dataobjs():
+            for mch in pb_data.finditer(b_str):
+                yield DataObjStr(**mch.groupdict())
+            """Generate a data object for each line in the inventory."""
+        version = b_res.decode("utf-8")
+        project = b_res.decode("utf-8")
+        b_res = pb_project.search(b_str).group(HeaderFields.Project.value)
 
     def _import_zlib_bytes(self, b_str):
         """Import a zlib-compressed inventory."""
