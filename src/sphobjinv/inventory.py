@@ -269,47 +269,6 @@ class Inventory:
 
         return d
 
-    @property
-    def objects_rst(self):
-        r"""|list| of objects formatted in a |str| reST-like representation.
-
-        The format of each |str| in the |list| is given by
-        :class:`data.SuperDataObj.rst_fmt
-        <sphobjinv.data.SuperDataObj.rst_fmt>`.
-
-        Calling with both `expand` and `contract` as |True| is invalid.
-
-        Parameters
-        ----------
-        expand
-
-            |bool| *(optional)* -- Return |str|\ s with any
-            :data:`~sphobjinv.data.SuperDataObj.uri` or
-            :data:`~sphobjinv.data.SuperDataObj.dispname`
-            abbreviations expanded
-
-        contract
-
-            |bool| *(optional)* -- Return |str|\ s with abbreviated
-            :data:`~sphobjinv.data.SuperDataObj.uri` and
-            :data:`~sphobjinv.data.SuperDataObj.dispname` values
-
-        Returns
-        -------
-        obj_l
-
-            |list| of |str|
-            -- Inventory object data in reST-like format
-
-        Raises
-        ------
-        ValueError
-
-            If both `expand` and `contract` are |True|
-
-        """
-        return [_.as_rst for _ in self.objects]
-
     def __str__(self):  # pragma: no cover
         """Return concise, readable description of contents."""
         ret_str = "<{0} ({1}): {2} {3}, {4} objects>"
@@ -651,47 +610,3 @@ class Inventory:
 
         # Plaintext URL D/L is unreliable; zlib only
         return self._import_zlib_bytes(b_str)
-
-    def _import_json_dict(self, d):
-        """Import flat-dict composited data."""
-        # Validate the dict against the schema. Schema
-        # WILL allow an inventory with no objects here
-        val = jsonschema.Draft4Validator(json_schema)
-        val.validate(d)
-
-        # Pull header items first
-        project = d[HeaderFields.Project.value]
-        version = d[HeaderFields.Version.value]
-        count = d[HeaderFields.Count.value]
-
-        # No objects is not allowed
-        if count < 1:
-            raise ValueError("Import of zero-length inventory")
-
-        # Going to destructively process d, so shallow-copy it first
-        d = d.copy()
-
-        # Expecting the dict to be indexed by string integers
-        objects = []
-        for i in range(count):
-            try:
-                objects.append(DataObjStr(**d.pop(str(i))))
-            except KeyError as e:
-                if self._count_error:
-                    err_str = (
-                        f"Too few objects found in dict (halt at {i}, expect {count})"
-                    )
-                    raise ValueError(err_str) from e
-
-        # Complain if remaining objects are anything other than the
-        # valid inventory-level header keys
-        hf_values = {e.value for e in HeaderFields}
-        check_value = self._count_error and set(d.keys()).difference(hf_values)
-        if check_value:
-            # A truthy value here will be the contents
-            # of the above set difference
-            err_str = f"Too many objects in dict ({check_value})"
-            raise ValueError(err_str)
-
-        # Should be good to return
-        return project, version, objects
